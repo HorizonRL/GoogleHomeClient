@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>__NAME__</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='2' width='60' height='60' rx='16' fill='%23202124'/%3E%3Cpath d='M32 12 52 30H12z' fill='%23fff'/%3E%3Crect x='17' y='29' width='30' height='21' fill='%23fff'/%3E%3Ccircle cx='32' cy='40.5' r='5.5' fill='%232ec4b6'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/styles.css?v=__V__">
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-dots"><i></i><i></i><i></i><i></i></span>
+      <div><strong>Home Client</strong><small>for PC</small></div>
+    </div>
+    <nav>
+      <a href="#home" data-view="home"><svg data-icon="home"></svg><span>Home</span></a>
+      <a href="#automations" data-view="automations"><svg data-icon="bolt"></svg><span>Automations</span></a>
+      <a href="#activity" data-view="activity"><svg data-icon="pulse"></svg><span>Activity</span><b class="badge" id="activity-badge" hidden></b></a>
+      <a href="#settings" data-view="settings"><svg data-icon="gear"></svg><span>Settings</span></a>
+    </nav>
+    <div class="sidebar-foot">
+      <label class="switch-row" title="Pause all automations">
+        <span>Automations</span>
+        <input type="checkbox" id="automations-toggle" class="switch">
+      </label>
+      <div class="status-line" id="conn-status"><span class="dot"></span><span>Connecting…</span></div>
+    </div>
+  </aside>
+
+  <main id="main">
+    <!-- HOME -->
+    <section class="view" id="view-home">
+      <header class="page-head">
+        <div>
+          <h1 id="greeting">Hello</h1>
+          <p class="muted">Control your Google Home from this PC.</p>
+        </div>
+      </header>
+
+      <form class="ask" id="ask-form" autocomplete="off">
+        <span class="ask-dots"><i></i><i></i><i></i><i></i></span>
+        <input id="ask-input" placeholder='Ask Google Home, e.g. "turn off the living room lights"' aria-label="Command">
+        <button class="btn primary" type="submit"><svg data-icon="send"></svg><span>Send</span></button>
+      </form>
+      <div class="reply" id="ask-reply" hidden></div>
+
+      <div class="section-head">
+        <h2>Quick commands</h2>
+        <button class="btn ghost small" id="edit-quick"><svg data-icon="edit"></svg><span>Edit</span></button>
+      </div>
+      <div class="tiles" id="quick-tiles"></div>
+
+      <div class="section-head">
+        <h2>Speakers &amp; displays</h2>
+        <button class="btn ghost small" id="rescan-cast"><svg data-icon="refresh"></svg><span>Refresh</span></button>
+      </div>
+      <div class="cards" id="cast-cards"></div>
+
+      <div id="ha-section" hidden>
+        <div class="section-head"><h2>Devices</h2><span class="muted small">via Home Assistant</span></div>
+        <div class="tiles" id="ha-tiles"></div>
+      </div>
+    </section>
+
+    <!-- AUTOMATIONS -->
+    <section class="view" id="view-automations" hidden>
+      <header class="page-head">
+        <div>
+          <h1>Automations</h1>
+          <p class="muted">When something happens on this PC, tell Google Home to do something.</p>
+        </div>
+        <div class="head-actions">
+          <button class="btn" id="simulate-btn"><svg data-icon="flask"></svg><span>Simulate event</span></button>
+          <button class="btn primary" id="new-rule"><svg data-icon="plus"></svg><span>New automation</span></button>
+        </div>
+      </header>
+      <div id="rules-list" class="rules"></div>
+    </section>
+
+    <!-- ACTIVITY -->
+    <section class="view" id="view-activity" hidden>
+      <header class="page-head">
+        <div>
+          <h1>Activity</h1>
+          <p class="muted">Live feed of PC events and what was sent to Google Home.</p>
+        </div>
+        <div class="chips" id="activity-filter">
+          <button class="chip active" data-filter="all">All</button>
+          <button class="chip" data-filter="event">Events</button>
+          <button class="chip" data-filter="action">Actions</button>
+          <button class="chip" data-filter="error">Errors</button>
+        </div>
+      </header>
+      <ol class="feed" id="feed"></ol>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="view" id="view-settings" hidden>
+      <header class="page-head"><div><h1>Settings</h1><p class="muted">Connections and behaviour.</p></div></header>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div><h2>Google Assistant</h2><p class="muted small">Controls your Google Home devices with commands like “turn off the office lights”.</p></div>
+          <span class="pill" id="ga-pill">Not set up</span>
+        </div>
+        <ol class="steps">
+          <li>
+            <div><strong>OAuth client file</strong>
+              <p class="muted small">Create a <em>Desktop app</em> OAuth client in a Google Cloud project with the <em>Google Assistant API</em> enabled, then upload its JSON. <a href="#" id="ga-help">How?</a></p></div>
+            <label class="btn"><svg data-icon="upload"></svg><span id="ga-secret-label">Upload JSON</span><input type="file" id="ga-secret" accept=".json,application/json" hidden></label>
+          </li>
+          <li>
+            <div><strong>Sign in with Google</strong><p class="muted small">Use the same Google account as your Google Home app.</p></div>
+            <div class="row">
+              <button class="btn primary" id="ga-signin">Sign in</button>
+              <button class="btn ghost" id="ga-signout" hidden>Sign out</button>
+            </div>
+          </li>
+          <li>
+            <div><strong>Language</strong><p class="muted small">The language your automation steps and commands are written in.</p></div>
+            <select id="ga-language">
+              <option>en-US</option><option>en-GB</option><option>en-AU</option><option>en-CA</option><option>en-IN</option>
+              <option>de-DE</option><option>fr-FR</option><option>fr-CA</option><option>es-ES</option><option>es-MX</option>
+              <option>it-IT</option><option>pt-BR</option><option>nl-NL</option><option>ja-JP</option><option>ko-KR</option>
+              <option>sv-SE</option><option>da-DK</option><option>nb-NO</option><option>hi-IN</option>
+            </select>
+          </li>
+        </ol>
+        <div class="callout" id="ga-error" hidden></div>
+        <details class="help" id="ga-help-box">
+          <summary>Setup guide</summary>
+          <ol>
+            <li>Open the Google Cloud console and create a project.</li>
+            <li>Enable the <b>Google Assistant API</b> for it.</li>
+            <li>Configure the OAuth consent screen (External, add your account as a test user).</li>
+            <li>Create credentials → <b>OAuth client ID</b> → application type <b>Desktop app</b>, download the JSON.</li>
+            <li>Upload it above and sign in.</li>
+            <li>In the Google Home app, make sure <i>Personal results</i> are on for your speaker so the Assistant can control your home.</li>
+          </ol>
+          <p class="muted small">Google marks this API as experimental and may limit it in the future. Speaker control (Cast) works locally regardless.</p>
+        </details>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div><h2>Speakers (Cast)</h2><p class="muted small">Local control of Google Home / Nest speakers and Chromecasts on your network.</p></div>
+          <input type="checkbox" class="switch" id="cast-enabled">
+        </div>
+        <label class="field"><span>Extra speaker IP addresses <small class="muted">(only if discovery can't find them; comma separated)</small></span>
+          <input id="cast-hosts" placeholder="192.168.1.40, 192.168.1.41"></label>
+        <div class="row end"><button class="btn" id="cast-save">Save &amp; rescan</button></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div><h2>Home Assistant <small class="muted">(optional)</small></h2><p class="muted small">Show and toggle devices, and call services from automations.</p></div>
+          <span class="pill" id="ha-pill">Off</span>
+        </div>
+        <div class="grid2">
+          <label class="field"><span>URL</span><input id="ha-url" placeholder="http://homeassistant.local:8123"></label>
+          <label class="field"><span>Long-lived access token</span><input id="ha-token" type="password" placeholder="Leave empty to keep current"></label>
+        </div>
+        <div class="row end">
+          <button class="btn ghost" id="ha-clear">Disconnect</button>
+          <button class="btn" id="ha-test">Test</button>
+          <button class="btn primary" id="ha-save">Save</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><div><h2>General</h2></div></div>
+        <label class="switch-row big">
+          <div><strong>Start with Windows</strong><p class="muted small">Required for the <em>PC powered on</em> event: it fires when the app starts at sign-in.</p></div>
+          <input type="checkbox" class="switch" id="autostart">
+        </label>
+        <label class="switch-row big">
+          <div><strong>Pause automations</strong><p class="muted small">Events are still logged, but nothing is sent.</p></div>
+          <input type="checkbox" class="switch" id="paused">
+        </label>
+        <label class="switch-row big">
+          <div><strong>App check interval</strong><p class="muted small">How often to look for apps opening or closing.</p></div>
+          <select id="poll"><option value="1">1 s</option><option value="2">2 s</option><option value="5">5 s</option><option value="10">10 s</option></select>
+        </label>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <div><h2>Backup &amp; restore</h2>
+            <p class="muted small">Everything is saved automatically as you edit. Export your automations, quick commands and settings to a JSON file to move them to another PC or keep a copy. Passwords and sign-in tokens are never included.</p></div>
+        </div>
+        <div class="row">
+          <button class="btn" id="backup-export"><svg data-icon="download"></svg><span>Export to file</span></button>
+          <label class="btn"><svg data-icon="upload"></svg><span>Import from file</span><input type="file" id="backup-import" accept=".json,application/json" hidden></label>
+          <select id="backup-mode" aria-label="Import mode">
+            <option value="merge">Merge with current</option>
+            <option value="replace">Replace everything</option>
+          </select>
+        </div>
+        <p class="muted small" style="margin-top:10px">A daily copy is also kept automatically in <code id="data-dir">%APPDATA%\GoogleHomeClient\backups</code>.</p>
+      </div>
+
+      <p class="muted small center" id="version"></p>
+    </section>
+  </main>
+
+  <!-- Rule editor -->
+  <dialog id="rule-dialog" class="modal">
+    <form method="dialog" id="rule-form">
+      <header><h2 id="rule-title">New automation</h2><button class="icon-btn" value="cancel" aria-label="Close"><svg data-icon="close"></svg></button></header>
+      <div class="modal-body">
+        <label class="field"><span>Name</span><input id="rule-name" placeholder="e.g. Movie mode"></label>
+        <div class="field"><span>When <small class="muted">(pick one or more: any of them runs the steps)</small></span><div class="trigger-grid" id="trigger-grid"></div></div>
+        <div id="app-fields"></div>
+        <datalist id="apps-list"></datalist>
+        <div class="field"><span>Then run these steps</span><div id="actions-list" class="actions-list"></div>
+          <div class="add-action" id="add-action"></div>
+        </div>
+        <details class="advanced"><summary>Options</summary>
+          <div class="grid2">
+            <label class="field"><span>Delay before running (seconds)</span><input id="rule-delay" type="number" min="0" step="1" value="0"></label>
+            <label class="field"><span>Don't repeat within (seconds)</span><input id="rule-cooldown" type="number" min="0" step="1" value="0"></label>
+          </div>
+          <p class="muted small">Text fields may use <code>{app}</code>, <code>{event}</code>, <code>{computer}</code>, <code>{time}</code>.</p>
+        </details>
+        <div class="callout" id="rule-error" hidden></div>
+      </div>
+      <footer>
+        <button class="btn ghost" value="cancel" formnovalidate>Cancel</button>
+        <button class="btn primary" id="rule-save" value="save">Save</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- App picker -->
+  <dialog id="app-dialog" class="modal narrow">
+    <form method="dialog">
+      <header><h2>Running apps</h2><button class="icon-btn" value="cancel" aria-label="Close"><svg data-icon="close"></svg></button></header>
+      <div class="modal-body">
+        <input id="app-search" placeholder="Search…">
+        <ul class="app-list" id="app-list"></ul>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Simulate -->
+  <dialog id="sim-dialog" class="modal narrow">
+    <form method="dialog" id="sim-form">
+      <header><h2>Simulate an event</h2><button class="icon-btn" value="cancel" aria-label="Close"><svg data-icon="close"></svg></button></header>
+      <div class="modal-body">
+        <p class="muted small">Fires the event as if it really happened, so you can test your automations.</p>
+        <label class="field"><span>Event</span><select id="sim-type"></select></label>
+        <label class="field" id="sim-app-field" hidden><span>App</span><input id="sim-app" list="apps-list" placeholder="spotify.exe"></label>
+      </div>
+      <footer><button class="btn ghost" value="cancel">Cancel</button><button class="btn primary" value="fire">Fire event</button></footer>
+    </form>
+  </dialog>
+
+  <!-- Quick command editor -->
+  <dialog id="quick-dialog" class="modal narrow">
+    <form method="dialog" id="quick-form">
+      <header><h2>Quick commands</h2><button class="icon-btn" value="cancel" aria-label="Close"><svg data-icon="close"></svg></button></header>
+      <div class="modal-body"><div id="quick-rows"></div>
+        <button type="button" class="btn ghost small" id="quick-add"><svg data-icon="plus"></svg><span>Add command</span></button></div>
+      <footer><button class="btn ghost" value="cancel">Cancel</button><button class="btn primary" value="save">Save</button></footer>
+    </form>
+  </dialog>
+
+  <div class="toasts" id="toasts"></div>
+  <script src="/static/app.js?v=__V__"></script>
+</body>
+</html>
