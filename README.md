@@ -1,101 +1,115 @@
+<div align="center">
+
+<img src="docs/assets/logo.png" width="96" alt="Home Client for PC">
+
 # Home Client for PC
 
-A Windows desktop app for your Google Home devices (not affiliated with Google):
+**Control your Google Home devices from Windows, and automate them from what your PC is doing.**
 
-1. **Control Google Home from your PC.** It has a dashboard with an "Ask Google Home" command bar, one-click quick commands, and live speaker cards (volume, mute, play/pause, skip, stop, say a message). It can also show Home Assistant device tiles.
-2. **React to PC events.** Each automation pairs a PC event with a list of steps that run in order.
+[![CI](https://github.com/HorizonRL/GoogleHomeClient/actions/workflows/ci.yml/badge.svg)](https://github.com/HorizonRL/GoogleHomeClient/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2ec4b6.svg)](LICENSE)
+![Platform](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078d4.svg)
+![Python](https://img.shields.io/badge/python-3.12%2B-3776ab.svg)
+[![Docs](https://img.shields.io/badge/docs-MkDocs%20Material-526cfe.svg)](docs/index.md)
 
-| Event | How it's detected |
+[Install](#-install) · [Features](#-features) · [Automations](#-automations) · [Documentation](#-documentation) · [Development](#-development)
+
+<img src="docs/assets/screenshots/home.png" alt="Home dashboard" width="860">
+
+</div>
+
+---
+
+## ✨ Features
+
+| | |
 |---|---|
-| PC powered on | The app starts at Windows sign-in (enable *Start with Windows*) |
-| PC powered off | `WM_QUERYENDSESSION`: shutdown, restart or sign-out. Windows waits (up to ~12 s) while the steps run and shows "Sending shutdown events to Google Home…". |
-| App opened / closed | Process list polling (default every 2 s), matched by exe name, e.g. `spotify.exe` |
-| PC sleep / wake | `WM_POWERBROADCAST` |
+| 🗣️ **Ask Google Home** | Type any command, such as *"turn off the living room lights"*, or use one-click quick-command tiles. |
+| 🔊 **Speaker control** | Volume, mute, playback and spoken messages for Google Home / Nest speakers and Chromecasts on your LAN. No cloud setup needed. |
+| ⚡ **PC-event automations** | One or more triggers (**power on/off, sleep/wake, app open/close**) run an ordered list of steps. |
+| 🏠 **Integrations** | Google Assistant, Cast, Home Assistant and webhooks (IFTTT, Node-RED, …). |
+| 💾 **Backup & restore** | Export/import as JSON (merge or replace) plus automatic daily snapshots. Secrets are never exported. |
+| 🔒 **Local & private** | Runs on your PC only: UI on `127.0.0.1`, no telemetry and no account of its own. |
+| 🧰 **Production-ready** | Standalone exe, per-user installer/uninstaller, tray app, crash logging, test suite, CI. |
 
-Step types:
+## 📦 Install
 
-- **Assistant command**: any Google Home command, e.g. "turn off the office lights" or "set the bedroom lights to 20%".
-- **Speaker control (Cast, local network)**: volume, mute, play, pause, next, stop, say a message, play a media URL.
-- **Home Assistant service** (optional), e.g. `light.turn_off`.
-- **Webhook**: generic HTTP call (IFTTT, Node-RED, etc.).
-- **Wait**.
-
-Text fields can use `{app}`, `{event}`, `{computer}` and `{time}`. Each automation also has a delay and a "don't repeat within" cooldown. Steps stop at the first failure, and every run is logged in **Activity**. **Simulate event**, **Run now** and per-step **Test** let you check automations without rebooting.
-
-### Why not trigger Google Home routines/automations?
-Google doesn't expose Google Home automations to third-party apps. They can't be listed or read, and the Assistant API won't start household automations, even by their voice starter. That's why automations here carry their own steps, which run directly against your devices.
-
-## Install & run
-
-### Build
 ```powershell
-.\packaging\build.ps1
+# from a release zip (or a local build: .\packaging\build.ps1)
+powershell -ExecutionPolicy Bypass -File .\HomeClient\Install.ps1
 ```
-This runs the tests and then builds `dist\HomeClient\HomeClient.exe`, a standalone app that doesn't need Python. It also makes `dist\HomeClient-<version>-win64.zip`, which you can copy to another PC.
 
-### Install (per user, no admin rights)
+The installer needs **no admin rights**. It installs to `%LOCALAPPDATA%\Programs\HomeClient`, adds Start menu and desktop shortcuts and an entry in **Settings → Apps**, then starts the app. To upgrade, rerun it; your data is kept.
+
+Then:
+1. Speakers on your network appear automatically.
+2. For lights, plugs, TVs and other devices, connect **Google Assistant** (one-time, ~5 min): see the [setup guide](docs/guide/integrations.md#google-assistant).
+3. Turn on **Settings → General → Start with Windows** so *PC turns on* automations fire at sign-in.
+
+## ⚡ Automations
+
+<img src="docs/assets/screenshots/editor.png" alt="Automation editor" width="760">
+
+Pick **one or more triggers**. When **any** of them fires, the **steps** run in order and stop at the first failure.
+
+| Triggers | Steps |
+|---|---|
+| PC turns on · PC shuts down · PC goes to sleep · PC wakes up · App opens · App closes | Assistant command · Speaker control · Home Assistant service · Webhook · Wait |
+
+Text fields support `{app}`, `{event}`, `{computer}` and `{time}`. Each automation has an optional delay and cooldown, plus **Test**, **Run now** and **Simulate event** for trying things without rebooting. On shutdown, Windows waits while the steps finish.
+
+<details>
+<summary><b>More screenshots</b></summary>
+
+| Automations | Activity | Settings |
+|---|---|---|
+| <img src="docs/assets/screenshots/automations.png" width="280"> | <img src="docs/assets/screenshots/activity.png" width="280"> | <img src="docs/assets/screenshots/settings.png" width="280"> |
+
+</details>
+
+## 📚 Documentation
+
+Full docs live in [`docs/`](docs/index.md) as an [MkDocs Material](https://squidfunk.github.io/mkdocs-material/) site, ready for **Read the Docs** (`.readthedocs.yaml` included).
+
+| Getting started | User guide | Reference |
+|---|---|---|
+| [Installation](docs/installation.md) | [Dashboard](docs/guide/dashboard.md) | [Configuration & files](docs/reference/configuration.md) |
+| [Quick start](docs/quickstart.md) | [Automations](docs/guide/automations.md) | [REST API](docs/reference/api.md) |
+| | [Integrations](docs/guide/integrations.md) | [Command line](docs/reference/cli.md) |
+| | [Backup & restore](docs/guide/backup.md) | [Architecture](docs/development/architecture.md) |
+| | [Troubleshooting](docs/guide/troubleshooting.md) | [Building & releasing](docs/development/building.md) |
+
+Preview locally:
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\dist\HomeClient\Install.ps1
+.\.venv\Scripts\python -m pip install -r docs\requirements.txt
+.\.venv\Scripts\python -m mkdocs serve
 ```
-The installer:
-- copies the app to `%LOCALAPPDATA%\Programs\HomeClient`
-- adds Start menu and desktop shortcuts
-- registers the app in **Settings → Apps**, so you can uninstall it there
-- starts the app
 
-To upgrade, build again and rerun `Install.ps1`. It closes the running app, and your settings and automations are kept.
+## 🛠 Development
 
-To uninstall, use Settings → Apps, or run `Uninstall.ps1` in the install folder. Your data is kept unless you add `-RemoveData`.
-
-### Use
-The app opens as an app window (Edge `--app`) and stays in the tray. Closing the window doesn't stop it; use tray → Quit. Turn on **Settings → General → Start with Windows** so the *PC powered on* event works.
-
-### Development
-Run `.\.venv\Scripts\python -m ghclient` (`--no-tray`, `--no-window`, `--port N`) and the tests with `.\.venv\Scripts\python -m pytest`.
-
-## Connecting to Google
-
-### Speakers (Cast): works out of the box
-Google Home, Nest speakers and Chromecasts on your LAN are discovered automatically (mDNS). If discovery is blocked, add their IPs in Settings.
-
-### Google Assistant: device control
-This uses the Google Assistant SDK text API.
-
-1. In the Google Cloud console create a project and enable **Google Assistant API**.
-2. Configure the OAuth consent screen (External, Testing) and add your Google account as a test user. The app name must not contain "Google".
-3. Create **Credentials → OAuth client ID → Desktop app**, then download the JSON.
-4. In the app: **Settings → Google Assistant → Upload JSON → Sign in** with the account that owns your Google Home.
-
-Device commands often succeed without a text reply. Check the device, or the Activity page, to confirm.
-
-> ⚠️ Google marks the Assistant SDK as experimental and is moving Assistant to Gemini (2026). If Google limits it, the Cast, Home Assistant and Webhook steps still work.
-
-### Home Assistant (optional)
-Settings → Home Assistant: enter the URL and a long-lived access token. Devices then appear on the dashboard and become available as steps.
-
-## Saving, backup & restore
-- Every change is saved immediately to `config.json` in the data folder (atomic write, so a crash never leaves a half-written file).
-- A copy of the config is kept for each of the last 7 days in `backups\`.
-- **Settings → Backup & restore** exports automations, quick commands and settings to a JSON file and imports it again. Import can **merge** (add or update by id) or **replace** everything. A file is fully validated before anything changes. Exports never contain passwords or tokens.
-
-## Data & security
-- Config, OAuth tokens and logs are in `%APPDATA%\GoogleHomeClient` (override with `GHC_DATA_DIR`). They're stored unencrypted, readable by your Windows user.
-- Crashes and errors are written to `ghclient.log` in the data folder (rotated, max ~3 MB).
-- The UI/API listens on `127.0.0.1:8765` only. If another program takes that port, the app moves to a free one and remembers it. It rejects foreign `Host` headers and requires a custom header on every write, so other websites can't drive it.
-
-## Layout
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python -m ghclient --no-tray     # run from source
+.\.venv\Scripts\python -m pytest                  # tests
+.\packaging\build.ps1                             # exe + zip in dist\
 ```
-ghclient/
-  app.py            wiring, single-instance, window, CLI, sign-in detection
-  model.py          validation + backup export/import
-  winenv.py         frozen-exe detection, free ports, sign-in time
-  engine.py         events → automation steps
-  server.py         REST API + SSE activity stream
-  providers/        assistant.py, cast.py, homeassistant.py
-  watchers/         processes.py (app open/close), power.py (shutdown/sleep)
-  autostart.py      HKCU Run key
-  tray.py           tray icon
-  web/              UI (vanilla HTML/CSS/JS)
-packaging/          build.ps1, PyInstaller spec, prepare.py (icon + version), Install.ps1, Uninstall.ps1
-tests/              pytest suite (python -m pytest)
+
 ```
+ghclient/      app (FastAPI server, engine, watchers, providers, web UI)
+packaging/     build.ps1, PyInstaller spec, Install.ps1 / Uninstall.ps1
+tests/         pytest suite
+docs/          documentation site
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md), [CHANGELOG.md](CHANGELOG.md) and [SECURITY.md](SECURITY.md).
+
+## ⚠️ Notes
+- The Google Assistant integration uses Google's **experimental** Assistant SDK, with your own Google Cloud OAuth client. Google may limit it as Assistant moves to Gemini. Speaker, Home Assistant and webhook features don't depend on it.
+- Google Home's own routines can't be read or started by third-party apps, so automations here carry their own steps.
+
+## 📄 License
+
+[MIT](LICENSE) © 2026 Ofek Harel
+
+*"Google", "Google Home", "Google Assistant", "Chromecast" and "Nest" are trademarks of Google LLC. This project is not affiliated with or endorsed by Google.*

@@ -5,3 +5,4 @@ __pycache__/
 # build outputs
 dist/
 packaging/build/
+site/

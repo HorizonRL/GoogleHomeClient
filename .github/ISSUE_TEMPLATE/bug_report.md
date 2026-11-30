@@ -1,0 +1,22 @@
+---
+name: Bug report
+about: Something doesn't work as expected
+labels: bug
+---
+
+**What happened**
+
+**What you expected**
+
+**Steps to reproduce**
+1.
+2.
+
+**Environment**
+- App version (Settings, bottom of the page):
+- Windows version:
+
+**Log**
+Relevant lines from `%APPDATA%\GoogleHomeClient\ghclient.log` (remove anything private):
+```
+```

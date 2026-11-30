@@ -1,0 +1,101 @@
+site_name: Home Client for PC
+site_description: Control Google Home devices from Windows and automate them from PC events.
+site_author: Ofek Harel
+repo_url: https://github.com/HorizonRL/GoogleHomeClient
+repo_name: HorizonRL/GoogleHomeClient
+edit_uri: edit/main/docs/
+copyright: Copyright &copy; 2026 Ofek Harel · MIT License · Not affiliated with Google LLC
+
+theme:
+  name: material
+  logo: assets/logo.png
+  favicon: assets/favicon.png
+  palette:
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+  font:
+    text: Inter
+    code: JetBrains Mono
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - navigation.indexes
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.tabs.link
+    - content.action.edit
+    - toc.follow
+  icon:
+    repo: fontawesome/brands/github
+
+extra_css:
+  - assets/extra.css
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - def_list
+  - footnotes
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.keys
+  - pymdownx.tasklist:
+      custom_checkbox: true
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.snippets:
+      base_path: ["."]
+      check_paths: true
+
+nav:
+  - Home: index.md
+  - Getting started:
+      - Installation: installation.md
+      - Quick start: quickstart.md
+  - User guide:
+      - Dashboard: guide/dashboard.md
+      - Automations: guide/automations.md
+      - Integrations: guide/integrations.md
+      - Backup & restore: guide/backup.md
+      - Troubleshooting: guide/troubleshooting.md
+  - Reference:
+      - Configuration & files: reference/configuration.md
+      - REST API: reference/api.md
+      - Command line: reference/cli.md
+  - Development:
+      - Architecture: development/architecture.md
+      - Building & releasing: development/building.md
+      - Contributing: development/contributing.md
+  - About:
+      - Changelog: about/changelog.md
+      - Security: about/security.md
+      - License: about/license.md
